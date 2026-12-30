@@ -314,6 +314,11 @@ class OpenWakeWord private constructor(
 
         while (isRunning) {
             val read = audioRecord?.read(frame, 0, FRAME_SAMPLES) ?: break
+                        if (read < 0) {
+                Log.e(TAG, "AudioRecord read failed: $read")
+                break
+            }
+
             if (read != FRAME_SAMPLES) continue
 
             addToRawBuffer(frame)

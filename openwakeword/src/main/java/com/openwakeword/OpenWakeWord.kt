@@ -207,6 +207,7 @@ class OpenWakeWord private constructor(
 
     /** Stop listening. Can be restarted with [start]. */
     fun stop() {
+        stopRequested = true
         isRunning = false
         processingThread?.join(3000)
         processingThread = null

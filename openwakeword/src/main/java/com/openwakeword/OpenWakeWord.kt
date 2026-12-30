@@ -170,8 +170,8 @@ class OpenWakeWord private constructor(
      * Requires `RECORD_AUDIO` permission.
      */
     fun start(
-    listener: OnDetectionListener,
-    onStopped: (() -> Unit)? = null
+    onStopped: (() -> Unit)? = null,
+    listener: OnDetectionListener
 ) {
     if (isRunning) return
     stopRequested = false

@@ -145,6 +145,7 @@ class OpenWakeWord private constructor(
     private var audioRecord: AudioRecord? = null
     private var processingThread: Thread? = null
     @Volatile private var isRunning = false
+    @Volatile private var stopRequested = false
 
     private var listener: OnDetectionListener? = null
     private var lastDetectionTime = 0L
@@ -168,10 +169,14 @@ class OpenWakeWord private constructor(
      * The [listener] is called on the **main thread** each time the wake word is detected.
      * Requires `RECORD_AUDIO` permission.
      */
-    fun start(listener: OnDetectionListener) {
-        if (isRunning) return
-        this.listener = listener
-        isRunning = true
+    fun start(
+    listener: OnDetectionListener,
+    onStopped: (() -> Unit)? = null
+) {
+    if (isRunning) return
+    stopRequested = false
+    this.listener = listener
+    isRunning = true
 
         processingThread = Thread({
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO)
@@ -186,9 +191,15 @@ class OpenWakeWord private constructor(
             } catch (e: Exception) {
                 Log.e(TAG, "Error in processing thread", e)
                     } finally {
-                releaseAudioRecord()
-                isRunning = false
-                Log.d(TAG, "Wake-word processing thread stopped")
+    releaseAudioRecord()
+    isRunning = false
+    Log.d(TAG, "Wake-word processing thread stopped")
+
+    if (!stopRequested) {
+        mainHandler.post {
+            onStopped?.invoke()
+        }
+    }
             }
         }, "OpenWakeWord")
         processingThread?.start()
